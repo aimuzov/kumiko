@@ -108,8 +108,8 @@ public final class WindowTracker {
 		resignObserver.map(NotificationCenter.default.removeObserver)
 		resignObserver = nil
 
-		for pid in Array(apps.keys) {
-			remove(pid)
+		for observer in Array(apps.values) {
+			remove(observer.app)
 		}
 		for id in Array(own.keys) {
 			untrackOwn(id)
@@ -150,7 +150,7 @@ public final class WindowTracker {
 		}
 
 		on(NSWorkspace.didLaunchApplicationNotification) { [weak self] in self?.add($0) }
-		on(NSWorkspace.didTerminateApplicationNotification) { [weak self] in self?.remove($0.processIdentifier) }
+		on(NSWorkspace.didTerminateApplicationNotification) { [weak self] in self?.remove($0) }
 		on(NSWorkspace.didHideApplicationNotification) { [weak self] in self?.refreshWindows(of: $0) }
 		on(NSWorkspace.didUnhideApplicationNotification) { [weak self] in self?.refreshWindows(of: $0) }
 		// Back to no Dock icon once another app is in front; see focusNothing.
@@ -198,14 +198,21 @@ public final class WindowTracker {
 		return (value as? Bool) ?? ((value as? String).map { $0 == "1" || $0.lowercased() == "true" } ?? false)
 	}
 
-	private func remove(_ pid: pid_t) {
-		guard let observer = apps.removeValue(forKey: pid) else { return }
-
-		for id in observer.windows.keys {
+	/// A quit app's process id can read -1 by the time the notification comes, so its observer is
+	/// found by the app itself too, and every window kumiko has of that process goes, watched or
+	/// not: an app that quits does not always say its windows were destroyed first.
+	private func remove(_ app: NSRunningApplication) {
+		let gone = apps.filter { pid, observer in
+			pid == app.processIdentifier || observer.app == app || observer.app.isTerminated
+		}
+		for (pid, observer) in gone {
+			apps[pid] = nil
+			observer.stop()
+		}
+		let pids = Set(gone.keys).union([app.processIdentifier])
+		for (id, info) in windows where own[id] == nil && pids.contains(info.pid) {
 			untrack(id)
 		}
-
-		observer.stop()
 	}
 
 	private func refreshWindows(of app: NSRunningApplication) {
@@ -280,11 +287,13 @@ public final class WindowTracker {
 	func refresh(_ id: UInt32) {
 		pendingRefreshes.remove(id)
 		guard resizeChecks[id] == nil else { return }
-		guard
-			let old = windows[id],
-			let observer = apps[old.pid],
-			let element = observer.windows[id]
-		else { return }
+		guard let old = windows[id] else { return }
+		// A window whose app has quit is gone, even when the quit went unnoticed.
+		guard own[id] != nil || !Self.hasQuit(old.pid, observer: apps[old.pid]) else {
+			untrack(id)
+			return
+		}
+		guard let observer = apps[old.pid], let element = observer.windows[id] else { return }
 
 		guard let info = describe(element, id: id, in: observer, previous: old) else {
 			untrack(id)
@@ -318,6 +327,11 @@ public final class WindowTracker {
 			windows[id] = info
 			bus.publish(.windowChanged(info))
 		}
+	}
+
+	private static func hasQuit(_ pid: pid_t, observer: AppObserver?) -> Bool {
+		if let observer { return observer.app.isTerminated }
+		return NSRunningApplication(processIdentifier: pid) == nil
 	}
 
 	private func untrack(_ id: UInt32) {
