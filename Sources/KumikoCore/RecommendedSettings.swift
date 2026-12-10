@@ -1,7 +1,7 @@
 import Foundation
 
 /// The settings a new user can start from with one button: the author's own setup, twelve
-/// workspaces on alt-1 ... alt-= and the apps that open on each. An app this Mac does not have is
+/// workspaces on ctrl-alt-1 ... ctrl-alt-= and the apps that open on each. An app this Mac does not have is
 /// left out of every list, so the file names only what is there.
 ///
 /// What only fits one person stays out: the remaps of a keyboard layout, vim with the langmap of
@@ -18,7 +18,7 @@ public enum RecommendedSettings {
 		var size: [String: Double] = [:]
 	}
 
-	/// In the order of their hotkeys: the first is alt-1, the twelfth alt-=.
+	/// In the order of their hotkeys: the first is ctrl-alt-1, the twelfth ctrl-alt-=.
 	static let workspaces: [Workspace] = [
 		.init(name: "Code", display: "main", apps: ["WezTerm", "Ghostty", "Code", "Zed", "GitUp"]),
 		.init(name: "Web", display: "main", apps: ["Dia", "Safari"]),
@@ -126,12 +126,12 @@ public enum RecommendedSettings {
 
 		for (index, workspace) in workspaces.enumerated() {
 			let fields = workspace.tomlFields.map { "\(ConfigWriter.bare($0.key)) = \($0.value.literal)" }
-			let header = index == 0 ? "# Numbers follow alt-1 ... alt-=, so the order here is the order of the hotkeys.\n\n" : ""
+			let header = index == 0 ? "# Numbers follow ctrl-alt-1 ... ctrl-alt-=, so the order here is the order of the hotkeys.\n\n" : ""
 			sections.append(header + (["[[workspace]]"] + fields).joined(separator: "\n"))
 		}
 
 		let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "0x1b", "0x18"]
-		let focus = zip(keys, 1...).map { key, number in "\"alt - \(key)\" = \"workspace focus \(number)\"" }
+		let focus = zip(keys, 1...).map { key, number in "\"ctrl + alt - \(key)\" = \"workspace focus \(number)\"" }
 		sections.append("""
 			[hotkeys]
 			blacklist = \(array(hotkeysSystemBlacklist))
@@ -139,10 +139,10 @@ public enum RecommendedSettings {
 			[hotkeys.bind]
 			\(focus.joined(separator: "\n"))
 
-			"alt - h" = "window focus west"
-			"alt - j" = "window focus south"
-			"alt - k" = "window focus north"
-			"alt - l" = "window focus east"
+			"ctrl + alt - h" = "window focus west"
+			"ctrl + alt - j" = "window focus south"
+			"ctrl + alt - k" = "window focus north"
+			"ctrl + alt - l" = "window focus east"
 
 			# Entering a mode works from any mode.
 			[hotkeys.global]
@@ -150,7 +150,7 @@ public enum RecommendedSettings {
 			"cmd + ctrl - 0x29" = { mode = "command" }
 
 			# Stays on until Esc. hjkl is the direction, the modifier the verb: none focuses, shift moves,
-			# ctrl resizes, alt stacks.
+			# ctrl resizes, ctrl+alt stacks.
 			[hotkeys.mode.window]
 			"escape" = { mode = "default" }
 			"ctrl - 0x21" = { mode = "default" }
@@ -166,10 +166,10 @@ public enum RecommendedSettings {
 			"ctrl - j" = "window resize bottom 20 || window resize top 20"
 			"ctrl - k" = "window resize bottom -20 || window resize top -20"
 			"ctrl - l" = "window resize right 20 || window resize left 20"
-			"alt - h" = "window stack west"
-			"alt - j" = "window stack south"
-			"alt - k" = "window stack north"
-			"alt - l" = "window stack east"
+			"ctrl + alt - h" = "window stack west"
+			"ctrl + alt - j" = "window stack south"
+			"ctrl + alt - k" = "window stack north"
+			"ctrl + alt - l" = "window stack east"
 			"n" = "window focus stack-next"
 			"p" = "window focus stack-prev"
 			"u" = "window unstack"

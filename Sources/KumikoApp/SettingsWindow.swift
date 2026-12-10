@@ -1178,7 +1178,7 @@ private struct GeneralPage: View {
 		Card(title: "Recommended Settings") {
 			Row(
 				title: "Start from a ready setup",
-				detail: "Twelve workspaces on ⌥1 … ⌥=, the apps of this Mac placed on them, and hotkeys to move "
+				detail: "Twelve workspaces on ⌃⌥1 … ⌃⌥=, the apps of this Mac placed on them, and hotkeys to move "
 					+ "windows around. Replaces the current settings; the old file is kept as kumiko.toml.bak.",
 				last: true
 			) {

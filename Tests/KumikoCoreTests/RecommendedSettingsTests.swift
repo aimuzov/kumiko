@@ -82,13 +82,25 @@ struct RecommendedSettingsTests {
 		#expect(config.hotkeys.blacklist == ["loginwindow", "screensaver"])
 	}
 
-	@Test("alt-1 ... alt-= focus the twelve workspaces")
-	func workspaceHotkeys() throws {
+	@Test("Control-Option selects workspaces, focuses windows and stacks them in window mode")
+	func recommendedHotkeys() throws {
 		let config = try Config.parse(RecommendedSettings.make(installed: Set<String>()).text)
 		let bindings = config.hotkeys.bindings
+		let window = try #require(config.hotkeys.modes["window"])
+		let keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "0x1b", "0x18"]
 
-		#expect(bindings[try KeyCombo.parse("alt - 1")] == HotkeyAction(run: "workspace focus 1"))
-		#expect(bindings[try KeyCombo.parse("alt - 0x18")] == HotkeyAction(run: "workspace focus 12"))
+		for (index, key) in keys.enumerated() {
+			#expect(bindings[try KeyCombo.parse("ctrl + alt - \(key)")] == HotkeyAction(run: "workspace focus \(index + 1)"))
+			#expect(bindings[try KeyCombo.parse("alt - \(key)")] == nil)
+		}
+		for (key, direction) in [("h", "west"), ("j", "south"), ("k", "north"), ("l", "east")] {
+			let combo = try KeyCombo.parse("ctrl + alt - \(key)")
+			let old = try KeyCombo.parse("alt - \(key)")
+			#expect(bindings[combo] == HotkeyAction(run: "window focus \(direction)"))
+			#expect(window[combo] == HotkeyAction(run: "window stack \(direction)"))
+			#expect(bindings[old] == nil)
+			#expect(window[old] == nil)
+		}
 		#expect(Set(config.hotkeys.modes.keys) == ["window", "command"])
 	}
 
