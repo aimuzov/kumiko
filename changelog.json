@@ -1,5 +1,22 @@
 [
 	{
+		"version": "0.5.6",
+		"date": "2026-12-10",
+		"title": {
+			"ru": "Ctrl+Alt в рекомендуемом профиле",
+			"en": "Ctrl+Alt in the recommended profile"
+		},
+		"icon": "Keyboard",
+		"items": {
+			"ru": [
+				"В рекомендуемом профиле удерживай Ctrl+Alt и нажимай цифры, минус или равно для переключения между 12 столами. С теми же модификаторами H, J, K и L переключают фокус, а в режиме window собирают окна в стек."
+			],
+			"en": [
+				"In the recommended profile, hold Ctrl+Alt and press a number, minus, or equals to switch between the 12 workspaces. Use the same modifiers with H, J, K, or L to focus a window, or to stack windows in window mode."
+			]
+		}
+	},
+	{
 		"version": "0.5.5",
 		"date": "2026-11-22",
 		"title": {

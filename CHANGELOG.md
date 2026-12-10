@@ -1,5 +1,12 @@
 # Changelog
 
+
+## [0.5.6](https://github.com/aimuzov/kumiko/compare/v0.5.5...v0.5.6) (2026-12-10)
+
+### Bug Fixes
+
+* **hotkeys:** use Ctrl+Alt for workspace selection, directional focus and stacking in the recommended profile.
+
 ## [0.5.5](https://github.com/aimuzov/kumiko/compare/v0.5.4...v0.5.5) (2026-11-22)
 
 
